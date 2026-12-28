@@ -14,10 +14,7 @@ class DefaultFirebaseOptions {
       case TargetPlatform.android:
         return android;
       case TargetPlatform.iOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for ios - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return ios;
       case TargetPlatform.macOS:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for macos - '
@@ -48,5 +45,17 @@ class DefaultFirebaseOptions {
     databaseURL: 'https://radio-rff.firebaseio.com',
     storageBucket: 'radio-rff.appspot.com',
     authDomain: 'radio-rff.firebaseapp.com',
+  );
+
+  // Mêmes valeurs que ios/Runner/GoogleService-Info.plist.
+  static const FirebaseOptions ios = FirebaseOptions(
+    apiKey: 'AIzaSyAkMwMQuHS3su0QroWpodFrJWARBTYaJeA',
+    appId: '1:94954428418:ios:2dca5deb205d6e9497af1b',
+    messagingSenderId: '94954428418',
+    projectId: 'radio-rff',
+    databaseURL: 'https://radio-rff.firebaseio.com',
+    storageBucket: 'radio-rff.firebasestorage.app',
+    iosClientId: '94954428418-7v90h7li52v14epb82spgf2ka3m0k0t1.apps.googleusercontent.com',
+    iosBundleId: 'com.radio.flf',
   );
 }

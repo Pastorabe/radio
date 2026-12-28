@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>CLIENT_ID</key>
-	<string>94954428418-el8nn5i81vbsp58kgn2qhd4c0ekvhmtg.apps.googleusercontent.com</string>
+	<string>94954428418-7v90h7li52v14epb82spgf2ka3m0k0t1.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.94954428418-el8nn5i81vbsp58kgn2qhd4c0ekvhmtg</string>
+	<string>com.googleusercontent.apps.94954428418-7v90h7li52v14epb82spgf2ka3m0k0t1</string>
 	<key>API_KEY</key>
 	<string>AIzaSyAkMwMQuHS3su0QroWpodFrJWARBTYaJeA</string>
 	<key>GCM_SENDER_ID</key>
@@ -13,7 +13,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.radio.rff</string>
+	<string>com.radio.flf</string>
 	<key>PROJECT_ID</key>
 	<string>radio-rff</string>
 	<key>STORAGE_BUCKET</key>
@@ -29,7 +29,7 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:94954428418:ios:5fcc4d9b0883c56097af1b</string>
+	<string>1:94954428418:ios:2dca5deb205d6e9497af1b</string>
 	<key>DATABASE_URL</key>
 	<string>https://radio-rff.firebaseio.com</string>
 </dict>
