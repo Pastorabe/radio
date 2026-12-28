@@ -78,8 +78,7 @@ remplacer ce fichier et les valeurs `ios` de `lib/firebase_options.dart`.
 - la radio démarre, y compris une station dont le flux est en `http://` ;
 - le son continue écran verrouillé, avec les commandes affichées ;
 - la lecture reprend correctement après un appel ;
-- les podcasts se lisent et on peut avancer ou reculer ;
-- l'affichage est correct sur iPad, en portrait et en paysage.
+- les podcasts se lisent et on peut avancer ou reculer.
 
 ### 4. Envoyer sur l'App Store
 
