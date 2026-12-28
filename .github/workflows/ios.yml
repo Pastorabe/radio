@@ -1,0 +1,33 @@
+# Vérifie que l'application iOS compile, sans la signer.
+# L'envoi sur TestFlight se fait avec codemagic.yaml.
+name: Compilation iOS
+
+on:
+  push:
+    paths: ['ios/**', 'lib/**', 'assets/**', 'pubspec.*', '.github/workflows/ios.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Installer Flutter
+        run: |
+          git clone --quiet --depth 1 -b 3.41.5 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Compiler
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          command -v pod || brew install cocoapods
+          flutter build ios --release --no-codesign 2>&1 | tee build.log
+      - name: Afficher les erreurs
+        if: failure()
+        run: |
+          grep -iE "error|fatal|undefined symbol" build.log | sort -u | head -8 | sed 's/^/::error::/'
+          tail -40 build.log | tr '\n' '|' | cut -c1-3500 | sed 's/^/::error::/'

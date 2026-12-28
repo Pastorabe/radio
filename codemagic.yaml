@@ -1,0 +1,33 @@
+# Signe l'application iOS et l'envoie sur TestFlight, sans Mac.
+# Se lance à la main depuis codemagic.io. Voir le README.
+workflows:
+  ios-testflight:
+    name: iOS vers TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      # Nom donné à la clé App Store Connect dans Codemagic.
+      app_store_connect: radio-flf
+    environment:
+      flutter: 3.41.5
+      xcode: 26
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.radio.flf
+    scripts:
+      - name: Dépendances
+        script: flutter pub get
+      - name: Signature
+        script: xcode-project use-profiles
+      - name: Compilation
+        # Apple refuse deux envois avec le même numéro : 100 + numéro du build.
+        script: |
+          flutter build ipa --release \
+            --build-number=$((100 + PROJECT_BUILD_NUMBER)) \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
