@@ -6,37 +6,54 @@ import '../services/station_service.dart';
 import '../services/audio_service.dart';
 import '../theme/app_theme.dart';
 
-class RadioScreen extends StatelessWidget {
+class RadioScreen extends StatefulWidget {
   const RadioScreen({Key? key}) : super(key: key);
 
   @override
+  State<RadioScreen> createState() => _RadioScreenState();
+}
+
+class _RadioScreenState extends State<RadioScreen> {
+  // Le flux est créé une seule fois : le recréer dans build() provoquerait
+  // une boucle, car chaque réception de données notifie StationService.
+  late final Stream<List<RadioStation>> _stationsStream;
+  List<RadioStation>? _initialStations;
+
+  @override
+  void initState() {
+    super.initState();
+    final stationService = context.read<StationService>();
+    if (stationService.stations.isNotEmpty) {
+      _initialStations = stationService.stations;
+    }
+    _stationsStream = stationService.getAllStations();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Consumer<StationService>(
-      builder: (context, stationService, _) {
-        return StreamBuilder<List<RadioStation>>(
-          stream: stationService.getAllStations(),
-          builder: (context, snapshot) {
-            if (snapshot.hasError) {
-              return Center(child: Text('Erreur: ${snapshot.error}'));
-            }
+    return StreamBuilder<List<RadioStation>>(
+      stream: _stationsStream,
+      initialData: _initialStations,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Center(child: Text('Erreur: ${snapshot.error}'));
+        }
 
-            if (!snapshot.hasData) {
-              return const Center(child: CircularProgressIndicator());
-            }
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
 
-            final stations = snapshot.data!;
-            if (stations.isEmpty) {
-              return const Center(child: Text('Aucune station disponible'));
-            }
+        final stations = snapshot.data!;
+        if (stations.isEmpty) {
+          return const Center(child: Text('Aucune station disponible'));
+        }
 
-            return ListView.builder(
-              itemCount: stations.length,
-              padding: const EdgeInsets.only(bottom: 80), // Espace pour le mini-player
-              itemBuilder: (context, index) {
-                final station = stations[index];
-                return RadioStationCard(station: station);
-              },
-            );
+        return ListView.builder(
+          itemCount: stations.length,
+          padding: const EdgeInsets.only(bottom: 80), // Espace pour le mini-player
+          itemBuilder: (context, index) {
+            final station = stations[index];
+            return RadioStationCard(station: station);
           },
         );
       },

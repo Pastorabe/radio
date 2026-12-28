@@ -17,9 +17,12 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   late AnimationController _controller;
   late Animation<double> _animation;
   bool _isLoading = true;
-  String _loadingText = 'Chargement...';
+  String _loadingText = 'Chargement des stations...';
   final double _progress = 0.0;
-  bool _stationsLoaded = false;
+
+  // Délais maximum : l'accueil doit s'ouvrir même hors connexion.
+  static const _stationsTimeout = Duration(seconds: 8);
+  static const _preloadTimeout = Duration(seconds: 5);
 
   @override
   void initState() {
@@ -50,46 +53,43 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   }
 
   Future<void> _initializeApp() async {
+    final stationService = Provider.of<StationService>(context, listen: false);
+    final podcastService = Provider.of<PodcastService>(context, listen: false);
+
+    // 1. Charger les stations
+    var stations = <RadioStation>[];
     try {
-      // 1. Charger les stations
-      _updateProgress('Chargement des stations...');
-      final stationService = Provider.of<StationService>(context, listen: false);
-      
-      stationService.getAllStations().listen(
-        (stations) async {
-          if (!_stationsLoaded) {
-            _stationsLoaded = true;
-            
-            // Précharger les images
-            _updateProgress('Préchargement des images...');
-            await _precacheStationImages(stations);
-            
-            // Charger les podcasts
-            _updateProgress('Chargement des podcasts...');
-            final podcastService = Provider.of<PodcastService>(context, listen: false);
-            
-            await podcastService.getPodcasts().first;
-            
-            if (mounted) {
-              setState(() {
-                _isLoading = false;
-                _loadingText = 'Chargement terminé';
-              });
-              
-              // Attendre un peu pour montrer le chargement complet
-              await Future.delayed(const Duration(milliseconds: 800));
-              
-              // Navigation vers la page d'accueil
-              Navigator.of(context).pushReplacementNamed('/home');
-            }
-          }
-        },
-        onError: (error) {
-          _handleError('Erreur lors du chargement des stations');
-        },
-      );
+      stations =
+          await stationService.getAllStations().first.timeout(_stationsTimeout);
     } catch (e) {
-      _handleError('Erreur lors de l\'initialisation');
+      debugPrint('Stations non chargées au démarrage: $e');
+    }
+    if (!mounted) return;
+
+    // 2. Précharger images et podcasts ; un échec ne bloque pas l'accueil
+    _updateProgress('Préchargement du contenu...');
+    await Future.wait([
+      _preload('images', () => _precacheStationImages(stations)),
+      _preload('podcasts', () => podcastService.getPodcasts().first),
+    ]);
+    if (!mounted) return;
+
+    setState(() {
+      _isLoading = false;
+    });
+
+    // Attendre un peu pour montrer le chargement complet
+    await Future.delayed(const Duration(milliseconds: 800));
+    if (!mounted) return;
+
+    Navigator.of(context).pushReplacementNamed('/home');
+  }
+
+  Future<void> _preload(String name, Future<Object?> Function() load) async {
+    try {
+      await load().timeout(_preloadTimeout);
+    } catch (e) {
+      debugPrint('Préchargement incomplet ($name): $e');
     }
   }
 
@@ -124,13 +124,6 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
     // Attendre que toutes les images soient préchargées
     await Future.wait(imagesToCache);
-  }
-
-  void _handleError(String message) {
-    if (!mounted) return;
-    setState(() {
-      _loadingText = message;
-    });
   }
 
   @override
