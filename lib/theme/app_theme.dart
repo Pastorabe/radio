@@ -1,140 +1,81 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
-  static const Color primaryColor = Color(0xFF8E44AD); // Violet
-  static const Color secondaryColor = Color(0xFF3498DB); // Bleu
-  static const Color backgroundColor = Colors.white;
-  
+  // Couleurs tirées du logo FLF et du badge « 91.2 » de la RFF.
+  static const Color ink = Color(0xFF2A1238);
+  static const Color primaryColor = Color(0xFF6B2C91);
+  static const Color onAir = Color(0xFFFF3D9A); // réservé au direct
+  static const Color mist = Color(0xFFF1EAF6);
+  static const Color muted = Color(0xFF665772);
+  static const Color lilac = Color(0xFFD9C3E8);
+
   static const LinearGradient mainGradient = LinearGradient(
-    colors: [primaryColor, secondaryColor],
-    begin: Alignment.centerLeft,
-    end: Alignment.centerRight,
+    colors: [ink, primaryColor],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
   );
+
+  /// Titres : Archivo large et gras, dans l'esprit du logo de la RFF.
+  static TextStyle display(double size, {Color color = ink}) => TextStyle(
+        fontFamily: 'Archivo',
+        fontSize: size,
+        height: 1.12,
+        color: color,
+        fontWeight: FontWeight.w800,
+        fontVariations: const [
+          FontVariation('wght', 800),
+          FontVariation('wdth', 118),
+        ],
+      );
+
+  static TextStyle body(
+    double size, {
+    Color color = ink,
+    int weight = 400,
+  }) =>
+      TextStyle(
+        fontFamily: 'Archivo',
+        fontSize: size,
+        height: 1.4,
+        color: color,
+        fontWeight: FontWeight.values[(weight ~/ 100) - 1],
+        fontVariations: [
+          FontVariation('wght', weight.toDouble()),
+          const FontVariation('wdth', 100),
+        ],
+      );
 
   static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,
+      fontFamily: 'Archivo',
       primaryColor: primaryColor,
       colorScheme: ColorScheme.fromSeed(
         seedColor: primaryColor,
         primary: primaryColor,
-        secondary: secondaryColor,
-        background: backgroundColor,
+        surface: Colors.white,
+        onSurface: ink,
       ),
-      scaffoldBackgroundColor: backgroundColor,
-      appBarTheme: const AppBarTheme(
-        centerTitle: true,
-        backgroundColor: Colors.transparent,
+      scaffoldBackgroundColor: mist,
+      appBarTheme: AppBarTheme(
+        centerTitle: false,
+        backgroundColor: mist,
         elevation: 0,
-        scrolledUnderElevation: 2,
-        iconTheme: IconThemeData(color: primaryColor),
-        titleTextStyle: TextStyle(
-          color: Colors.black87,
-          fontSize: 16,
-          fontWeight: FontWeight.w500,
-        ),
+        scrolledUnderElevation: 0,
+        iconTheme: const IconThemeData(color: ink),
+        titleTextStyle: display(20),
       ),
       cardTheme: CardThemeData(
-        elevation: 4,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        elevation: 0,
+        color: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         clipBehavior: Clip.antiAlias,
-      ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      ),
-      tabBarTheme: const TabBarThemeData(
-        labelStyle: TextStyle(fontWeight: FontWeight.bold),
-        unselectedLabelStyle: TextStyle(fontWeight: FontWeight.normal),
-      ),
-      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-        selectedItemColor: primaryColor,
-        unselectedItemColor: Colors.grey,
-        showSelectedLabels: true,
-        showUnselectedLabels: true,
-        type: BottomNavigationBarType.fixed,
-      ),
-      iconTheme: const IconThemeData(
-        size: 28,
-      ),
-    );
-  }
-
-  static ThemeData get darkTheme {
-    return ThemeData(
-      useMaterial3: true,
-      primaryColor: primaryColor,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: primaryColor,
-        primary: primaryColor,
-        secondary: secondaryColor,
-        background: backgroundColor,
-      ),
-      scaffoldBackgroundColor: backgroundColor,
-      appBarTheme: const AppBarTheme(
-        centerTitle: true,
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 2,
-        iconTheme: IconThemeData(color: primaryColor),
-        titleTextStyle: TextStyle(
-          color: Colors.black87,
-          fontSize: 16,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
-      cardTheme: CardThemeData(
-        elevation: 4,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
-        clipBehavior: Clip.antiAlias,
-      ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      ),
-      tabBarTheme: const TabBarThemeData(
-        labelStyle: TextStyle(fontWeight: FontWeight.bold),
-        unselectedLabelStyle: TextStyle(fontWeight: FontWeight.normal),
-      ),
-      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-        selectedItemColor: secondaryColor,
-        unselectedItemColor: Colors.grey,
-        showSelectedLabels: true,
-        showUnselectedLabels: true,
-        type: BottomNavigationBarType.fixed,
-      ),
-      iconTheme: const IconThemeData(
-        size: 28,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       ),
     );
   }

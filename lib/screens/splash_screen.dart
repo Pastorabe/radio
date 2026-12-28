@@ -18,7 +18,6 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   late Animation<double> _animation;
   bool _isLoading = true;
   String _loadingText = 'Chargement des stations...';
-  final double _progress = 0.0;
 
   // Délais maximum : l'accueil doit s'ouvrir même hors connexion.
   static const _stationsTimeout = Duration(seconds: 8);
@@ -129,11 +128,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.primaryColor,
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: AppTheme.mainGradient,
-        ),
+      backgroundColor: AppTheme.ink,
+      body: SizedBox.expand(
         child: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -149,13 +145,10 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                       height: 150,
                     ),
                     const SizedBox(height: 16),
-                    const Text(
+                    Text(
                       'Kristy no torinay!',
-                      style: TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
+                      textAlign: TextAlign.center,
+                      style: AppTheme.display(28, color: Colors.white),
                     ),
                   ],
                 ),
@@ -166,7 +159,6 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                 SizedBox(
                   width: 200,
                   child: LinearProgressIndicator(
-                    value: _progress,
                     backgroundColor: Colors.white24,
                     valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
                   ),

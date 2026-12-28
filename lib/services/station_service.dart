@@ -11,25 +11,39 @@ class StationService extends ChangeNotifier {
   List<RadioStation> get stations => _stations;
   RadioStation? get selectedStation => _selectedStation;
 
-  // Récupérer toutes les stations
+  /// Stations en direct : tout ajout, modification ou suppression dans
+  /// Firebase arrive ici sans relancer l'application.
   Stream<List<RadioStation>> getAllStations() {
     return _database.child('stations').onValue.map((event) {
-      final snapshot = event.snapshot;
-      if (snapshot.value == null) {
-        // Si aucune station n'existe, initialiser avec les stations de test
-        _initializeTestStations();
-        return [];
-      }
-
-      final data = Map<String, dynamic>.from(snapshot.value as Map);
-      _stations = data.entries.map((entry) {
-        final stationData = Map<String, dynamic>.from(entry.value as Map);
-        stationData['id'] = entry.key;
-        return RadioStation.fromJson(stationData);
-      }).toList();
+      _stations = parseStations(event.snapshot.value);
       notifyListeners();
       return _stations;
     });
+  }
+
+  /// Une fiche incomplète est ignorée sans masquer les autres.
+  @visibleForTesting
+  static List<RadioStation> parseStations(Object? value) {
+    // Firebase renvoie une liste quand les clés sont 0, 1, 2…
+    final entries = switch (value) {
+      final Map<Object?, Object?> map => map,
+      final List<Object?> list => list.asMap(),
+      _ => const <Object?, Object?>{},
+    };
+    final stations = <RadioStation>[];
+    entries.forEach((key, data) {
+      if (data is! Map) return;
+      final station = RadioStation.fromJson({
+        for (final field in data.entries) '${field.key}': field.value,
+        'id': '$key',
+      });
+      if (station.isPlayable && station.isActive) stations.add(station);
+    });
+    // station2 avant station10.
+    String sortKey(RadioStation s) => s.id
+        .replaceAllMapped(RegExp(r'\d+'), (m) => m[0]!.padLeft(12, '0'));
+    stations.sort((a, b) => sortKey(a).compareTo(sortKey(b)));
+    return stations;
   }
 
   // Sélectionner une station
@@ -42,50 +56,6 @@ class StationService extends ChangeNotifier {
   void clearSelectedStation() {
     _selectedStation = null;
     notifyListeners();
-  }
-
-  // Initialiser les stations de test
-  Future<void> _initializeTestStations() async {
-    final stations = [
-      RadioStation(
-        id: 'radio-feon-ny',
-        name: 'Radio Feon\'ny Filazantsara',
-        streamUrl: 'https://stream.zeno.fm/0vhq1ykn3qzuv',
-        logo: 'https://flm-rff.org/wp-content/uploads/2024/01/radio-feon-ny.jpg',
-        slide1: 'https://flm-rff.org/wp-content/uploads/2024/01/slide1.jpg',
-        slide2: 'https://flm-rff.org/wp-content/uploads/2024/01/slide2.jpg',
-        slide3: 'https://flm-rff.org/wp-content/uploads/2024/01/slide3.jpg',
-        description: 'Radio Feon\'ny Filazantsara - La voix de l\'Évangile',
-        category: 'Radio',
-      ),
-      RadioStation(
-        id: 'radio-fahazavana',
-        name: 'Radio Fahazavana',
-        streamUrl: 'https://stream.zeno.fm/b2vfp8yn3qzuv',
-        logo: 'https://flm-rff.org/wp-content/uploads/2024/01/radio-fahazavana.jpg',
-        slide1: 'https://flm-rff.org/wp-content/uploads/2024/01/slide1.jpg',
-        slide2: 'https://flm-rff.org/wp-content/uploads/2024/01/slide2.jpg',
-        slide3: 'https://flm-rff.org/wp-content/uploads/2024/01/slide3.jpg',
-        description: 'Radio Fahazavana - La lumière de l\'Évangile',
-        category: 'Radio',
-      ),
-      RadioStation(
-        id: 'lutheran-radio',
-        name: 'Lutheran Radio',
-        streamUrl: 'https://stream.zeno.fm/c2vfp8yn3qzuv',
-        logo: 'https://flm-rff.org/wp-content/uploads/2024/01/lutheran-radio.jpg',
-        slide1: 'https://flm-rff.org/wp-content/uploads/2024/01/slide1.jpg',
-        slide2: 'https://flm-rff.org/wp-content/uploads/2024/01/slide2.jpg',
-        slide3: 'https://flm-rff.org/wp-content/uploads/2024/01/slide3.jpg',
-        description: 'Lutheran Radio - La radio luthérienne',
-        category: 'Radio',
-      ),
-    ];
-
-    // Ajouter chaque station
-    for (var station in stations) {
-      await addStation(station);
-    }
   }
 
   // Récupérer une station par son ID
@@ -114,10 +84,5 @@ class StationService extends ChangeNotifier {
   Future<void> deleteStation(String stationId) async {
     await _database.child('stations/$stationId').remove();
     notifyListeners();
-  }
-
-  // Forcer l'initialisation des stations de test
-  Future<void> initializeTestStations() async {
-    await _initializeTestStations();
   }
 }

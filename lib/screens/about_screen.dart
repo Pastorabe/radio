@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../theme/app_theme.dart';
+import '../widgets/floating_dock.dart';
+import '../widgets/signal_arcs.dart';
+
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
 
@@ -24,127 +28,217 @@ class AboutScreen extends StatelessWidget {
   Future<void> _launchPhone(String phone) async {
     final Uri phoneLaunchUri = Uri(
       scheme: 'tel',
-      path: phone,
+      path: phone.replaceAll(' ', ''),
     );
     if (!await launchUrl(phoneLaunchUri)) {
       throw Exception('Could not launch $phoneLaunchUri');
     }
   }
 
+  static const _radius = 18.0;
+
+  static const _activities = [
+    (Icons.cell_tower_rounded, 'Radio Feon\'ny Filazantsara', null),
+    (
+      Icons.mic_none_rounded,
+      'Fandraisam-peo',
+      'Hira, Tantara, Toriteny, Fanentanana'
+    ),
+    (
+      Icons.videocam_outlined,
+      'Famokarana Raki-kira sy Raki-tsary toriteny',
+      'Mandritra ny Isatonan\'ny Toby sy Zaikabe'
+    ),
+    (
+      Icons.translate_rounded,
+      'Dubbing',
+      'Fandikana ireo rakitsary miteny vahiny ho amin\'ny fiteny Malagasy'
+    ),
+    (Icons.school_outlined, 'Fampiofanana sy Fampianarana', null),
+    (
+      Icons.record_voice_over_outlined,
+      'Fitenim-pirenena',
+      'Anglisy, Frantsay'
+    ),
+    (
+      Icons.movie_creation_outlined,
+      'Famokarana Raki-kira sy Raki-tsary',
+      'Clip'
+    ),
+    (
+      Icons.library_music_outlined,
+      'Mitahiry ireo vakoka',
+      'Hira sy Tantara sy sangan\'asan\'ny Kristiana'
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'À propos',
-          textAlign: TextAlign.left,
+    return ListView(
+      padding: EdgeInsets.fromLTRB(
+          16, 12, 16, FloatingDock.reservedHeight(context)),
+      children: [
+        _hero(),
+        _section('Sokajin\'asa misy'),
+        _panel([
+          for (final (icon, title, detail) in _activities)
+            _row(icon, title, detail),
+        ]),
+        _section('Fifandraisana'),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
+          child: Text(
+            'Raha misy ny fiaraha-miasa tianao hatao, dia aza misalasala manatona anay.',
+            style: AppTheme.body(16, color: AppTheme.muted),
+          ),
         ),
-        centerTitle: false,
-      ),
-      body: SingleChildScrollView(
-        child: Column(
+        _panel([
+          _row(Icons.phone_outlined, '+261 34 02 666 64', 'Appeler',
+              onTap: () => _launchPhone('+261 34 02 666 64')),
+          _row(Icons.mail_outline_rounded, 'yves.razafiharison@gmail.com',
+              'Écrire un e-mail',
+              onTap: () => _launchEmail('yves.razafiharison@gmail.com')),
+          _row(Icons.language_rounded, 'www.flm-rff.org', 'Ouvrir le site',
+              onTap: () => _launchUrl('https://www.flm-rff.org')),
+        ]),
+        _section('Araho koa ny vaovao'),
+        Row(
           children: [
-            // En-tête avec gradient
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(32),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    colorScheme.primary,
-                    colorScheme.primaryContainer,
+            Expanded(
+              child: _social(Icons.facebook_rounded, 'Facebook',
+                  'https://facebook.com/FLF.antsirabe'),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _social(Icons.telegram_rounded, 'Telegram',
+                  'https://t.me/radiorff'),
+            ),
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 32, 4, 0),
+          child: Text(
+            '© ${DateTime.now().year} Radio RFF. Tous droits réservés.\nVersion 1.0.2',
+            textAlign: TextAlign.center,
+            style: AppTheme.body(13, color: AppTheme.muted),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// La mission, avec les ondes (fixes) qui partent du logo.
+  Widget _hero() {
+    return Material(
+      color: AppTheme.ink,
+      borderRadius: BorderRadius.circular(_radius),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          const Positioned.fill(
+            child: SignalArcs(
+              active: false,
+              origin: Alignment(-0.68, -0.6),
+              color: AppTheme.lilac,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Image.asset(
+                      'assets/images/foibe.png',
+                      width: 84,
+                      height: 84,
+                      excludeFromSemantics: true,
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Text(
+                        'Foibe Loterana Momba ny Fifandraisana',
+                        style: AppTheme.body(16,
+                            color: Colors.white, weight: 600),
+                      ),
+                    ),
                   ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
                 ),
+                const SizedBox(height: 28),
+                Text('Zava-kendreny',
+                    style: AppTheme.body(15, color: AppTheme.lilac)),
+                const SizedBox(height: 6),
+                Text(
+                  'Fitoriana Filazantsara amin’ny alalan’ny Serasera',
+                  style: AppTheme.display(23, color: Colors.white),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _section(String title) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 32, 4, 12),
+      child: Semantics(
+        header: true,
+        child: Text(title, style: AppTheme.display(19)),
+      ),
+    );
+  }
+
+  Widget _panel(List<Widget> rows) {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(_radius),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          for (var i = 0; i < rows.length; i++) ...[
+            if (i > 0)
+              const Divider(height: 1, indent: 72, color: AppTheme.mist),
+            rows[i],
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _row(IconData icon, String title, String? detail,
+      {VoidCallback? onTap}) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: onTap == null ? AppTheme.mist : AppTheme.primaryColor,
+                borderRadius: BorderRadius.circular(10),
               ),
-              child: Column(
-                children: [
-                  // Version
-                  Text(
-                    'Version 1.0.0',
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: Colors.white.withOpacity(0.8),
-                        ),
-                  ),
-                ],
+              child: Icon(
+                icon,
+                size: 22,
+                color: onTap == null ? AppTheme.primaryColor : Colors.white,
               ),
             ),
-
-            // Contenu
-            Padding(
-              padding: const EdgeInsets.all(16),
+            const SizedBox(width: 16),
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildSection(
-                    context,
-                    title: 'Zava-kendreny:',
-                    content:
-                        '•	Fitoriana Filazantsara amin’ny alalan’ny Serasera',
-                  ),
-                  const SizedBox(height: 24),
-                  _buildSection(
-                    context,
-                    title: 'Sokajin\'asa misy',
-                    content:
-                        '•	Radio Feon\'ny Filazantsara\n'
-                        '•	Fandraisam-peo (Hira, Tantara, Toriteny, Fanentanana)\n'
-                        '•	Famokarana Raki-kira sy Raki-tsary toriteny mandritra ny Isatonan\'ny Toby sy Zaikabe\n'
-                        '•	Dubbing (Fandikana ireo rakitsary miteny vahiny ho amin\'ny fiteny Malagasy)\n'
-                        '•	Fampiofanana sy Fampianarana\n'
-                        '•	Fitenim-pirenena (Anglisy, Frantsay)\n'
-                        '•	Famokarana Raki-kira sy Raki-tsary (CLIP)\n'
-                        '•	Mitahiry ireo vakoka Hira sy Tantara sy sangan\'asan\'ny Kristiana',
-                  ),
-                  const SizedBox(height: 24),
-                  _buildSection(
-                    context,
-                    title: 'Fifandraisana',
-                    content: 'Raha misy ny fiaraha-miasa tianao hatao, dia aza misalasala manatona anay :',
-                  ),
-                  const SizedBox(height: 8),
-                  _buildContactButton(
-                    context,
-                    icon: Icons.email,
-                    text: 'yves.razafiharison@gmail.com',
-                    onTap: () => _launchEmail('yves.razafiharison@gmail.com'),
-                  ),
-                  _buildContactButton(
-                    context,
-                    icon: Icons.phone,
-                    text: '+261 34 02 666 64',
-                    onTap: () => _launchPhone('+261 34 02 666 64'),
-                  ),
-                  _buildContactButton(
-                    context,
-                    icon: Icons.language,
-                    text: 'www.flm-rff.org',
-                    onTap: () => _launchUrl('https://www.flm-rff.org'),
-                  ),
-                  const SizedBox(height: 24),
-                  _buildSection(
-                    context,
-                    title: 'Araho koa ny vaovao',
-                    content: 'ao amin ireo tambanjotra serasera samihafa :',
-                  ),
-                  const SizedBox(height: 8),
-                  _buildSocialButtons(context),
+                  Text(title, style: AppTheme.body(16, weight: 600)),
+                  if (detail != null)
+                    Text(detail,
+                        style: AppTheme.body(14, color: AppTheme.muted)),
                 ],
-              ),
-            ),
-
-            // Footer
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                ' ${DateTime.now().year} Radio RFF. Tous droits réservés.',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Colors.grey,
-                    ),
-                textAlign: TextAlign.center,
               ),
             ),
           ],
@@ -153,95 +247,29 @@ class AboutScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSection(
-    BuildContext context, {
-    required String title,
-    required String content,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          content,
-          style: Theme.of(context).textTheme.bodyLarge,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildContactButton(
-    BuildContext context, {
-    required IconData icon,
-    required String text,
-    required VoidCallback onTap,
-  }) {
-    return Card(
-      margin: const EdgeInsets.symmetric(vertical: 4),
+  Widget _social(IconData icon, String label, String url) {
+    return Material(
+      color: AppTheme.primaryColor,
+      borderRadius: BorderRadius.circular(14),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: onTap,
+        onTap: () => _launchUrl(url),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
           child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon),
-              const SizedBox(width: 16),
-              Text(
-                text,
-                style: Theme.of(context).textTheme.bodyLarge,
+              Icon(icon, size: 24, color: Colors.white),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Text(label,
+                    style:
+                        AppTheme.body(16, color: Colors.white, weight: 600)),
               ),
             ],
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildSocialButton(BuildContext context, {
-    required IconData icon,
-    required String url,
-    required String label,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-      child: IconButton(
-        icon: Icon(icon),
-        onPressed: () => _launchUrl(url),
-        tooltip: label,
-      ),
-    );
-  }
-
-  Widget _buildSocialButtons(BuildContext context) {
-    return Wrap(
-      alignment: WrapAlignment.center,
-      spacing: 16,
-      children: [
-        _buildSocialButton(
-          context,
-          icon: Icons.facebook,
-          url: 'https://facebook.com/FLF.antsirabe',
-          label: 'Facebook',
-        ),
-        _buildSocialButton(
-          context,
-          icon: Icons.telegram,
-          url: 'https://t.me/radiorff',
-          label: 'Telegram',
-        ),
-        _buildSocialButton(
-          context,
-          icon: Icons.web,
-          url: 'https://www.flm-rff.org',
-          label: 'Site web',
-        ),
-      ],
     );
   }
 }

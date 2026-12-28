@@ -28,8 +28,8 @@ class Podcast {
         id: json['id'] ?? '',
         title: json['title'] ?? '',
         description: json['description'] ?? '',
-        audioUrl: json['audioUrl'] ?? '',
-        imageUrl: json['imageUrl'] ?? '',
+        audioUrl: _secureUrl(json['audioUrl'] ?? ''),
+        imageUrl: _secureUrl(json['imageUrl'] ?? ''),
         category: json['category'] ?? '',
         publishedAt: json['publishedAt'] is int 
           ? json['publishedAt'] 
@@ -48,6 +48,10 @@ class Podcast {
       rethrow;
     }
   }
+
+  // Android bloque les flux audio en http. Ce site accepte aussi le https.
+  static String _secureUrl(String url) =>
+      url.replaceFirst('http://flm-foibe.mg/', 'https://flm-foibe.mg/');
 
   Map<String, dynamic> toJson() {
     return {

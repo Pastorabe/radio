@@ -1,136 +1,218 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:just_audio_background/just_audio_background.dart';
 
-enum AudioType {
-  radio,
-  podcast,
-  none
-}
+enum AudioType { radio, podcast, none }
 
 class AudioService extends ChangeNotifier {
   final AudioPlayer _player = AudioPlayer();
   String? _currentUrl;
   String? _currentTitle;
+  String? _currentSubtitle;
+  String? _currentImageUrl;
   AudioType _currentType = AudioType.none;
   bool _isPlaying = false;
   bool _isLoading = false;
+  bool _isBuffering = false;
+  bool _hasError = false;
+
+  // Numéro de la dernière demande : une demande plus ancienne qui se termine
+  // en retard ne doit pas modifier l'état de la nouvelle.
+  int _request = 0;
 
   AudioService() {
-    // Écouter les changements d'état du lecteur
     _player.playerStateStream.listen((state) {
-      _isPlaying = state.playing;
-      // Si l'état est en train de jouer, on arrête le chargement
-      if (state.playing) {
-        _isLoading = false;
+      final completed = state.processingState == ProcessingState.completed;
+      _isPlaying = state.playing && !completed;
+      _isBuffering = state.processingState == ProcessingState.buffering;
+      if (completed && state.playing) {
+        // Fin du podcast : prêt à être réécouté depuis le début.
+        unawaited(_player.pause());
+        unawaited(_player.seek(Duration.zero));
       }
       notifyListeners();
     });
 
-    // Écouter les erreurs
     _player.playbackEventStream.listen(
-      (event) {},
+      (_) {},
       onError: (Object e, StackTrace st) {
-        print('Erreur de lecture: $e');
-        _isPlaying = false;
-        _isLoading = false;  // Réinitialiser le chargement en cas d'erreur
-        notifyListeners();
+        debugPrint('Erreur de lecture: $e');
+        // Pendant le chargement, playAudio gère lui-même l'erreur.
+        if (!_isLoading && _currentUrl != null) {
+          _isPlaying = false;
+          _hasError = true;
+          notifyListeners();
+        }
       },
     );
   }
 
-  // Getters
   String? get currentUrl => _currentUrl;
   String? get currentTitle => _currentTitle;
+  String? get currentSubtitle => _currentSubtitle;
+  String? get currentImageUrl => _currentImageUrl;
+  AudioType get currentType => _currentType;
   bool get isPlaying => _isPlaying;
   bool get isLoading => _isLoading;
-  AudioType get currentType => _currentType;
+  bool get hasError => _hasError;
+
+  /// Chargement initial ou mise en mémoire tampon en cours de lecture.
+  bool get isBusy => _isLoading || (_isPlaying && _isBuffering);
   Duration? get duration => _player.duration;
+  Duration get position => _player.position;
   Stream<Duration> get positionStream => _player.positionStream;
   Stream<Duration?> get durationStream => _player.durationStream;
 
-  // Jouer un flux audio (radio ou podcast)
-  Future<void> playAudio(String url, {String? title, required AudioType type}) async {
+  Future<void> playAudio(
+    String url, {
+    String? title,
+    String? subtitle,
+    String? imageUrl,
+    required AudioType type,
+  }) async {
+    if (url == _currentUrl && _isPlaying) {
+      await pause();
+      return;
+    }
+
+    final request = ++_request;
+    _currentUrl = url;
+    _currentTitle =
+        title ?? (type == AudioType.radio ? 'Radio en direct' : 'Podcast');
+    _currentSubtitle = subtitle;
+    _currentImageUrl = imageUrl;
+    _currentType = type;
+    _isLoading = true;
+    _hasError = false;
+    notifyListeners();
+
     try {
-      _isLoading = true;  // Début du chargement
-      notifyListeners();
-
-      // Si c'est la même source et qu'elle est en cours de lecture, on met en pause
-      if (url == _currentUrl && _isPlaying) {
-        await pause();
-        return;
-      }
-
-      // Si c'est une nouvelle source, on arrête la lecture en cours
-      if (url != _currentUrl) {
-        await stop();
-      }
-
-      _currentUrl = url;
-      _currentTitle = title ?? (type == AudioType.radio ? 'Radio en Direct' : 'Podcast');
-      _currentType = type;
-      
-      // Configurer le lecteur
-      await _player.setAudioSource(
-        AudioSource.uri(Uri.parse(url)),
-        preload: true,
-      );
-      
-      await _player.play();
-      _isPlaying = true;
+      await _player.stop();
+      if (request != _request) return;
+      final artwork = Uri.tryParse(imageUrl ?? '');
+      await _player.setAudioSource(AudioSource.uri(
+        Uri.parse(url),
+        // Affiché dans la notification et sur l'écran verrouillé.
+        tag: MediaItem(
+          id: url,
+          title: _currentTitle!,
+          artist: subtitle,
+          artUri: (artwork?.hasScheme ?? false) ? artwork : null,
+        ),
+      ));
+      if (request != _request) return;
+      _isLoading = false;
+      _startPlayer();
       notifyListeners();
     } catch (e) {
-      print('Erreur lors de la lecture ${type == AudioType.radio ? "radio" : "podcast"}: $e');
+      if (request != _request) return;
+      debugPrint('Erreur lors de la lecture de $url: $e');
       _isPlaying = false;
-      _isLoading = false;  // En cas d'erreur, on arrête le chargement
+      _isLoading = false;
+      _hasError = true;
       notifyListeners();
-      rethrow;
     }
   }
 
-  // Jouer un flux radio (wrapper pour la compatibilité)
-  Future<void> playRadio(String url, {String? title}) async {
-    await playAudio(url, title: title, type: AudioType.radio);
+  // play() ne se termine qu'à la pause ou à la fin : il ne faut pas l'attendre.
+  void _startPlayer() {
+    unawaited(_player.play().catchError((Object e) {
+      debugPrint('Erreur de lecture: $e');
+    }));
   }
 
-  // Jouer un podcast (wrapper pour la compatibilité)
-  Future<void> playPodcast(String url, {String? title}) async {
-    await playAudio(url, title: title, type: AudioType.podcast);
-  }
+  Future<void> playRadio(
+    String url, {
+    String? title,
+    String? subtitle,
+    String? imageUrl,
+  }) =>
+      playAudio(url,
+          title: title,
+          subtitle: subtitle,
+          imageUrl: imageUrl,
+          type: AudioType.radio);
 
-  // Mettre en pause
-  Future<void> pause() async {
-    await _player.pause();
-    _isPlaying = false;
-    notifyListeners();
-  }
+  Future<void> playPodcast(
+    String url, {
+    String? title,
+    String? subtitle,
+    String? imageUrl,
+  }) =>
+      playAudio(url,
+          title: title,
+          subtitle: subtitle,
+          imageUrl: imageUrl,
+          type: AudioType.podcast);
 
-  // Reprendre la lecture
+  Future<void> pause() => _player.pause();
+
   Future<void> resume() async {
-    if (_currentUrl != null) {
-      await _player.play();
-      _isPlaying = true;
-      notifyListeners();
+    final url = _currentUrl;
+    if (url == null) return;
+    // La radio repart en direct, pas là où elle avait été mise en pause.
+    if (_currentType == AudioType.radio || _hasError) {
+      await playAudio(url,
+          title: _currentTitle,
+          subtitle: _currentSubtitle,
+          imageUrl: _currentImageUrl,
+          type: _currentType);
+    } else {
+      _startPlayer();
     }
   }
 
-  // Arrêter la lecture
+  /// Bouton principal : annule le chargement, met en pause ou reprend.
+  Future<void> toggle() async {
+    if (_isLoading) {
+      await stop();
+    } else if (_isPlaying) {
+      await pause();
+    } else {
+      await resume();
+    }
+  }
+
   Future<void> stop() async {
-    await _player.stop();
+    _request++;
     _currentUrl = null;
     _currentTitle = null;
+    _currentSubtitle = null;
+    _currentImageUrl = null;
     _currentType = AudioType.none;
     _isPlaying = false;
+    _isLoading = false;
+    _hasError = false;
+    notifyListeners();
+    await _player.stop();
+  }
+
+  /// Volume propre à l'application, de 0 à 1.
+  double get volume => _player.volume;
+
+  Future<void> changeVolume(double delta) async {
+    await _player.setVolume((_player.volume + delta).clamp(0.0, 1.0));
     notifyListeners();
   }
 
-  // Chercher une position dans le podcast
   Future<void> seek(Duration position) async {
     if (_currentType == AudioType.podcast) {
       await _player.seek(position);
     }
   }
 
-  // Nettoyer les ressources
+  /// Avance ou recule, sans dépasser le début ni la fin du podcast.
+  Future<void> seekBy(Duration offset) async {
+    final end = _player.duration;
+    if (end == null) return;
+    var target = _player.position + offset;
+    if (target < Duration.zero) target = Duration.zero;
+    if (target > end) target = end;
+    await seek(target);
+  }
+
   @override
   void dispose() {
     _player.dispose();

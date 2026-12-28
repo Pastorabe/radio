@@ -1,8 +1,54 @@
 {
   "rules": {
+    // Tout ce qui n'est pas cité ici est fermé.
+    ".read": false,
+    ".write": false,
+
+    // Liste des administrateurs : admins/<UID> = true.
+    // Se modifie uniquement dans la console Firebase.
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+
+    // Adresse du flux de l'ancienne application com.radio.rff (Google Play).
+    // Ne pas supprimer tant que des auditeurs l'utilisent.
+    "ip": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".validate": "newData.isString() && newData.val().length <= 500 && newData.val().matches(/^https?:\\/\\/.+/)"
+    },
+    "slide_1": { ".read": true },
+    "slide_2": { ".read": true },
+    "slide_3": { ".read": true },
+
     "stations": {
       ".read": true,
-      ".write": false
+      ".indexOn": ["name", "category"],
+      "$id": {
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+        ".validate": "newData.hasChildren(['name', 'streamUrl'])",
+        "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100" },
+        "streamUrl": { ".validate": "newData.isString() && newData.val().length <= 500 && newData.val().matches(/^https?:\\/\\/.+/)" },
+        "isActive": { ".validate": "newData.isBoolean()" },
+        "$champ": { ".validate": "newData.isString() && newData.val().length <= 2000" }
+      }
+    },
+
+    "podcasts": {
+      ".read": true,
+      ".indexOn": ["publishedAt", "category"],
+      "$id": {
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+        ".validate": "newData.hasChildren(['title', 'audioUrl'])",
+        "title": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200" },
+        "audioUrl": { ".validate": "newData.isString() && newData.val().length <= 500 && newData.val().matches(/^https?:\\/\\/.+/)" },
+        "publishedAt": { ".validate": "newData.isNumber()" },
+        "duration": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+        "isActive": { ".validate": "newData.isBoolean()" },
+        "$champ": { ".validate": "newData.isString() && newData.val().length <= 2000" }
+      }
     }
   }
 }

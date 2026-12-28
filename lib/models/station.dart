@@ -25,19 +25,30 @@ class RadioStation {
   });
 
   factory RadioStation.fromJson(Map<String, dynamic> json) {
+    // La saisie dans la console Firebase est libre : on accepte tout type.
+    String text(String key) => '${json[key] ?? ''}'.trim();
     return RadioStation(
-      id: json['id'] ?? '',
-      name: json['name'] ?? '',
-      streamUrl: json['streamUrl'] ?? '',
-      logo: json['logo'] ?? '',
-      slide1: json['slide1'] ?? '',
-      slide2: json['slide2'] ?? '',
-      slide3: json['slide3'] ?? '',
-      description: json['description'] ?? '',
-      category: json['category'] ?? '',
-      isActive: json['isActive'] ?? true,
+      id: text('id'),
+      name: text('name'),
+      streamUrl: text('streamUrl'),
+      logo: text('logo'),
+      slide1: text('slide1'),
+      slide2: text('slide2'),
+      slide3: text('slide3'),
+      description: text('description'),
+      category: text('category'),
+      isActive: text('isActive') != 'false',
     );
   }
+
+  /// Une fiche en cours de saisie n'a pas encore de nom ou de flux.
+  bool get isPlayable =>
+      name.isNotEmpty && RegExp(r'^https?://.').hasMatch(streamUrl);
+
+  /// Logo puis slides, sans doublon ni adresse invalide.
+  List<String> get images => {logo, slide1, slide2, slide3}
+      .where((url) => RegExp(r'^https?://.').hasMatch(url))
+      .toList();
 
   Map<String, dynamic> toJson() {
     return {
