@@ -10,10 +10,10 @@ workflows:
       app_store_connect: radio-flf
     environment:
       flutter: 3.41.5
-      xcode: 26
+      xcode: 26.6
       ios_signing:
         distribution_type: app_store
-        bundle_identifier: com.radio.flf
+        bundle_identifier: org.flmrff.radio
     scripts:
       - name: Dépendances
         script: flutter pub get

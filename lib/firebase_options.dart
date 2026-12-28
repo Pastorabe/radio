@@ -50,12 +50,12 @@ class DefaultFirebaseOptions {
   // Mêmes valeurs que ios/Runner/GoogleService-Info.plist.
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyAkMwMQuHS3su0QroWpodFrJWARBTYaJeA',
-    appId: '1:94954428418:ios:2dca5deb205d6e9497af1b',
+    appId: '1:94954428418:ios:2aa3391b9778b96a97af1b',
     messagingSenderId: '94954428418',
     projectId: 'radio-rff',
     databaseURL: 'https://radio-rff.firebaseio.com',
     storageBucket: 'radio-rff.firebasestorage.app',
-    iosClientId: '94954428418-7v90h7li52v14epb82spgf2ka3m0k0t1.apps.googleusercontent.com',
-    iosBundleId: 'com.radio.flf',
+    iosClientId: '94954428418-n4j7k4j7n6nfcnudqojje5djktnqccs6.apps.googleusercontent.com',
+    iosBundleId: 'org.flmrff.radio',
   );
 }
