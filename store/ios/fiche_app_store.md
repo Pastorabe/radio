@@ -61,7 +61,7 @@ Notes (à laisser en anglais) :
 >
 > Background audio: the "audio" background mode keeps the radio or podcast playing when the screen is locked. To test it, start a station and lock the device.
 >
-> Media over HTTP: NSAllowsArbitraryLoadsInMedia is set because some radio stream servers only support HTTP. It applies to media only.
+> Media over HTTP: NSAllowsArbitraryLoadsInMedia is set because station stream addresses are managed remotely, and some radio hosts only support HTTP. Current streams use HTTPS. The exception applies to media only.
 
 ## Confidentialité de l'app
 
@@ -92,13 +92,20 @@ De 1 à 10 captures, toutes en portrait, à l'une de ces tailles :
 1260 × 2736, 1290 × 2796, 1320 × 2868, ou à défaut 1284 × 2778, 1242 × 2688.
 Aucune capture iPad : l'app est publiée pour iPhone seulement.
 
-À photographier : liste des stations, radio en lecture, liste des podcasts,
-podcast en lecture, page « À propos ».
+Captures prêtes à envoyer, dans l'ordre : dossier [captures](captures)
+(1290 × 2796) pour l'onglet « écran large ». Le dossier
+[captures_ecran_moyen](captures_ecran_moyen) (1206 × 2622) sert à l'onglet « écran moyen », facultatif.
+
+## En-tête et résultats de recherche (facultatif)
+
+Image [en_tete_universel_5244x2950.png](en_tete_universel_5244x2950.png), visible à partir d'iOS 27.
+La charger dans **En-tête**, puis choisir de l'utiliser aussi dans les résultats de recherche.
 
 ## Avant d'envoyer
 
-- [ ] Toutes les stations visibles fonctionnent. Le 29 décembre 2026, le flux de
-      **RTF IHOSY** (`station3`) ne répondait pas. S'il reste coupé, ajouter dans
+- [ ] Toutes les stations visibles fonctionnent. Le flux de **RTF IHOSY**
+      (`station3`) a été coupé quelques heures le 29 décembre 2026. En cas de
+      nouvelle coupure, ajouter dans
       Firebase `stations/station3/isActive` = `false` (booléen) : la station
       disparaît sans nouvelle version. Remettre `true` pour la réafficher.
 - [ ] Build créé depuis le commit `e9718a0` ou un plus récent (iPhone seulement).
