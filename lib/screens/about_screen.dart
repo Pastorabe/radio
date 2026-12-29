@@ -95,9 +95,9 @@ class AboutScreen extends StatelessWidget {
         _panel([
           _row(Icons.phone_outlined, '+261 34 02 666 64', 'Appeler',
               onTap: () => _launchPhone('+261 34 02 666 64')),
-          _row(Icons.mail_outline_rounded, 'yves.razafiharison@gmail.com',
+          _row(Icons.mail_outline_rounded, 'radio.loterana@gmail.com',
               'Écrire un e-mail',
-              onTap: () => _launchEmail('yves.razafiharison@gmail.com')),
+              onTap: () => _launchEmail('radio.loterana@gmail.com')),
           _row(Icons.language_rounded, 'www.flm-rff.org', 'Ouvrir le site',
               onTap: () => _launchUrl('https://www.flm-rff.org')),
         ]),

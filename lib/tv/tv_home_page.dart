@@ -409,7 +409,7 @@ class _TvAbout extends StatelessWidget {
     (
       'Fifandraisana',
       '+261 34 02 666 64\n'
-          'yves.razafiharison@gmail.com\n'
+          'radio.loterana@gmail.com\n'
           'www.flm-rff.org\n'
           'Facebook : FLF.antsirabe',
     ),

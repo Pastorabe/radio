@@ -37,7 +37,8 @@ gratuites par mois.
 3. Dans App Store Connect, onglet **TestFlight**, créer un groupe de test interne
    et s'y ajouter (la première fois).
 4. Sur l'iPhone, installer l'application **TestFlight** et ouvrir l'invitation.
-5. Après les tests, compléter la fiche et soumettre l'application à Apple depuis
+5. Après les tests, compléter la fiche avec [les textes prêts à copier](store/ios/fiche_app_store.md)
+   et soumettre l'application à Apple depuis
    App Store Connect.
 
 ## Publier sur iOS avec Xcode (avec un Mac)
